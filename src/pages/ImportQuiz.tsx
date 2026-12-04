@@ -495,16 +495,6 @@ D. PHP
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={handleLoadMessySample}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 hover:bg-amber-100 dark:hover:bg-amber-900/60 rounded-xl transition-all cursor-pointer shadow-2xs active:scale-95"
-              title="Nạp mẫu văn bản thô, lộn xộn để thử AI lọc tự động"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
-              <span>✨ Mẫu AI lộn xộn</span>
-            </button>
-
-            <button
-              type="button"
               onClick={handleLoadSample}
               className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-800/80 rounded-xl transition-all cursor-pointer active:scale-95"
               title="Nạp mẫu có cấu trúc định dạng chuẩn"
@@ -670,91 +660,12 @@ D. PHP
           className="w-full p-4 font-mono text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none leading-relaxed"
         />
 
-        {/* Tạo đề từ ảnh chụp / PDF bằng AI */}
-        <div
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault();
-            addAiFiles(e.dataTransfer.files);
-          }}
-          onPaste={(e) => {
-            const files = Array.from(e.clipboardData?.files || []);
-            if (files.length) addAiFiles(files);
-          }}
-          className="p-3 rounded-xl border border-dashed border-purple-300 dark:border-purple-800 bg-purple-50/50 dark:bg-purple-950/20 space-y-2"
-        >
-          <div className="flex flex-wrap items-center gap-2">
-            <Image className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-            <span className="text-xs font-bold text-purple-900 dark:text-purple-200 flex-1 min-w-[200px]">
-              Tạo đề từ ảnh chụp hoặc file PDF: AI đọc chữ trong ảnh/PDF và tự soạn câu hỏi
-            </span>
-            <button
-              type="button"
-              onClick={() => aiFileInputRef.current?.click()}
-              className="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer"
-            >
-              + Thêm ảnh / PDF
-            </button>
-            <input
-              ref={aiFileInputRef}
-              type="file"
-              accept="image/*,application/pdf"
-              multiple
-              className="hidden"
-              onChange={(e) => {
-                addAiFiles(e.target.files);
-                e.target.value = '';
-              }}
-            />
-          </div>
-          {aiFiles.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5">
-              {aiFiles.map((f, i) => (
-                <span key={i} className="inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-lg bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-800 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
-                  {f.mimeType === 'application/pdf' ? '📄' : '🖼️'} {f.name} · {(f.size / 1024).toFixed(0)} KB
-                  <button type="button" onClick={() => setAiFiles((p) => p.filter((_, j) => j !== i))} className="p-0.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                    <X className="w-3 h-3" />
-                  </button>
-                </span>
-              ))}
-            </div>
-          ) : (
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">Kéo thả, dán (Ctrl+V) hoặc chọn tối đa 10 ảnh / PDF, rồi bấm “Dùng AI trích xuất”.</p>
-          )}
-        </div>
-
-        {aiError && (
-          <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 text-xs font-semibold text-rose-700 dark:text-rose-300 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            <span>{aiError}</span>
-          </div>
-        )}
-
         {/* Action buttons: AI Smart Parse vs Manual Syntax Parse vs Manual Create */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-          <button
-            type="button"
-            onClick={handleAiParse}
-            disabled={(!rawContent.trim() && aiFiles.length === 0) || isAiParsing}
-            className="py-3.5 px-4 font-bold text-xs text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-700 hover:via-purple-700 hover:to-pink-700 disabled:opacity-50 rounded-xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
-          >
-            {isAiParsing ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin text-white" />
-                <span>AI đang phân tích...</span>
-              </>
-            ) : (
-              <>
-                <Wand2 className="w-4 h-4 text-amber-300" />
-                <span>✨ Dùng AI trích xuất</span>
-              </>
-            )}
-          </button>
-
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <button
             type="button"
             onClick={handleParse}
-            disabled={!rawContent.trim() || isAiParsing}
+            disabled={!rawContent.trim()}
             className="py-3.5 px-4 font-bold text-xs text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-50 border border-slate-200 dark:border-slate-700 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2"
           >
             <BookOpen className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />

@@ -159,10 +159,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
           mode: initialStudyOptions?.mode ?? prev.mode ?? 'mcq',
         }));
       }
-      if (target.currentIndex > 0 || (target.userAnswers && Object.keys(target.userAnswers).length > 0)) {
-        setRestoredMessage(`Đã khôi phục tiến độ học từ trước (Câu ${target.currentIndex + 1}/${quiz.questions.length})`);
-        setTimeout(() => setRestoredMessage(null), 4000);
-      }
+      // Khôi phục tiến độ chạy ngầm — không hiển thị thông báo
     }
   }, [quiz.id, isWrongQuestionsQuiz, quiz.questions.length, isExamMode, initialStudyOptions?.mode, currentOptions.mode]);
 

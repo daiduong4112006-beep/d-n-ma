@@ -208,16 +208,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          {/* AI Generator Button */}
-          <button
-            type="button"
-            onClick={handleOpenAiModal}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-extrabold text-indigo-600 dark:text-indigo-300 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/80 border border-indigo-200/80 dark:border-indigo-800 rounded-xl shadow-xs transition-all cursor-pointer shrink-0"
-          >
-            <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-            <span>AI Sinh Bộ Đề</span>
-          </button>
-
           <button
             type="button"
             onClick={handleCreateClick}
