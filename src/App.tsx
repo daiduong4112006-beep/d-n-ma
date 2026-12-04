@@ -728,18 +728,42 @@ export default function App() {
             />
           )}
 
-          {/* Bộ đề được chia sẻ (mở từ link #shared?id=...) */}
+          {/* Bộ đề được chia sẻ (mở từ link #shared?id=...) - YÊU CẦU ĐĂNG NHẬP */}
           {activeTab === 'shared' && (
-            <SharedQuizPage
-              quizzes={quizzes}
-              onSaveCopy={(copy) => {
-                const list = saveQuiz(copy);
-                setQuizzes(list);
-                return list.find((x) => x.id === copy.id) || copy;
-              }}
-              onOpenQuiz={(quiz) => navigateTo('quiz-detail', { quizDetail: quiz })}
-              onBack={() => navigateTo('dashboard')}
-            />
+            currentUser ? (
+              <SharedQuizPage
+                quizzes={quizzes}
+                onSaveCopy={(copy) => {
+                  const list = saveQuiz(copy);
+                  setQuizzes(list);
+                  return list.find((x) => x.id === copy.id) || copy;
+                }}
+                onOpenQuiz={(quiz) => navigateTo('quiz-detail', { quizDetail: quiz })}
+                onBack={() => navigateTo('dashboard')}
+              />
+            ) : (
+              <div className="max-w-md mx-auto mt-20 p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md text-center space-y-4">
+                <div className="w-14 h-14 mx-auto rounded-full bg-indigo-100 dark:bg-indigo-950 flex items-center justify-center">
+                  <span className="text-2xl">🔒</span>
+                </div>
+                <h2 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">Cần đăng nhập để mở bộ đề được chia sẻ</h2>
+                <p className="text-sm text-slate-500 dark:text-slate-400">Bạn phải đăng nhập tài khoản DUN MASTER trước khi xem và lưu bộ đề từ link chia sẻ.</p>
+                <button
+                  type="button"
+                  onClick={() => setIsAuthModalOpen(true)}
+                  className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer transition-all"
+                >
+                  Đăng nhập ngay
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('dashboard')}
+                  className="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer"
+                >
+                  Quay về trang chính
+                </button>
+              </div>
+            )
           )}
 
           {/* Full-Screen Quiz Details Page */}
