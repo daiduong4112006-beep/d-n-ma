@@ -640,6 +640,52 @@ export default function App() {
   const pageTitle = getPageTitle(activeTab);
   if(accountDisabled)return <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"><Lock size={36}/><h1>Tài khoản đã bị tạm khóa</h1><p>Liên hệ quản trị viên để được hỗ trợ.</p><button onClick={async()=>{await logoutUser();localStorage.removeItem('mcq_user');setCurrentUser(null);setAccountDisabled(false);}}>Đăng xuất</button></div>;
 
+  // Yêu cầu đăng nhập cho TOÀN BỘ ứng dụng — chưa login thì chỉ thấy màn welcome
+  if (!currentUser) {
+    return (
+      <div className="min-h-screen w-full bg-gradient-to-br from-indigo-50 via-slate-50 to-purple-50 dark:from-slate-950 dark:via-slate-950 dark:to-indigo-950 text-slate-900 dark:text-slate-100 flex items-center justify-center p-4 antialiased">
+        <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-8 space-y-6">
+          <div className="text-center space-y-3">
+            <div className="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
+              <span className="text-3xl">📘</span>
+            </div>
+            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-slate-100">DUN MASTER</h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Ôn luyện trắc nghiệm · Flashcard · JPD123</p>
+          </div>
+          <div className="rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900 p-4 text-center space-y-2">
+            <div className="text-3xl">🔒</div>
+            <p className="text-sm font-bold text-indigo-900 dark:text-indigo-200">Cần đăng nhập để sử dụng</p>
+            <p className="text-xs text-slate-600 dark:text-slate-400">Tất cả tính năng của ứng dụng chỉ khả dụng sau khi đăng nhập tài khoản.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsAuthModalOpen(true)}
+            className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-sm font-extrabold shadow-md transition-all cursor-pointer"
+          >
+            Đăng nhập / Đăng ký
+          </button>
+          <p className="text-[11px] text-center text-slate-400">Ứng dụng lưu tiến độ học và bộ đề của bạn sau khi đăng nhập.</p>
+        </div>
+        <AuthModal
+          isOpen={isAuthModalOpen}
+          onClose={() => setIsAuthModalOpen(false)}
+          currentUser={currentUser}
+          onLoginSuccess={(user) => {
+            setCurrentUser(user);
+            localStorage.setItem('mcq_user', JSON.stringify(user));
+            transferGuestDataToUser(user.email);
+            refreshData();
+            setIsAuthModalOpen(false);
+          }}
+          onLogout={() => {
+            setCurrentUser(null);
+            localStorage.removeItem('mcq_user');
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div data-grid={activeTab!=='japanese'&&preferences.showGrid} className={`mcq-experience ${preferences.focusMode&&['quiz-mode','review-mode'].includes(activeTab)?'mcq-focus':''} min-h-screen w-full max-w-full overflow-x-clip bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col md:flex-row antialiased`}>
       {isLocalTestEnvironment&&<div className="fixed bottom-3 left-3 z-[200] rounded-xl border border-amber-500 bg-slate-900 text-amber-200 text-[10px] p-2 shadow-lg"><strong>KIỂM THỬ CỤC BỘ · DỮ LIỆU GIẢ LẬP</strong><button className="ml-3 underline cursor-pointer" onClick={async()=>{await logoutUser();localStorage.clear();window.location.reload();}}>Dọn phiên kiểm thử</button></div>}
