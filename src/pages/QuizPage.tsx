@@ -177,9 +177,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
         if (payload.data?.userAnswers && typeof payload.data.userAnswers === 'object') {
           setUserAnswers(payload.data.userAnswers);
         }
-        const sourceName = payload.senderId === 'remote_cloud' ? '📱 điện thoại' : '⚡ tab khác';
-        setRestoredMessage(`Đã đồng bộ từ ${sourceName} sang câu ${payload.currentIndex + 1}/${quiz.questions.length}`);
-        setTimeout(() => setRestoredMessage(null), 3000);
+        // Đồng bộ chạy ngầm — không hiển thị thông báo
       }
     });
 
@@ -199,8 +197,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
         setCurrentIndex((prevIdx) => {
           if (prevIdx !== cloudProgress.currentIndex) {
             isRemoteUpdateRef.current = true;
-            setRestoredMessage(`📱 Đã đồng bộ từ điện thoại/thiết bị khác (Câu ${cloudProgress.currentIndex + 1}/${quiz.questions.length})`);
-            setTimeout(() => setRestoredMessage(null), 3000);
+            // Đồng bộ chạy ngầm — không hiển thị thông báo
             return cloudProgress.currentIndex;
           }
           return prevIdx;
@@ -225,8 +222,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
           setCurrentIndex((prev) => {
             if (prev !== latest.currentIndex) {
               isRemoteUpdateRef.current = true;
-              setRestoredMessage(`⚡ Đã đồng bộ tức thì sang câu ${latest.currentIndex + 1}/${quiz.questions.length}`);
-              setTimeout(() => setRestoredMessage(null), 2500);
+              // Đồng bộ chạy ngầm — không hiển thị thông báo
               return latest.currentIndex;
             }
             return prev;

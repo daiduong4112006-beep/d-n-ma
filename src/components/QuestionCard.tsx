@@ -125,7 +125,22 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
         options: parsed.options.slice(0, question.options.length).map((o: any) => String(o).trim()),
       });
     } catch (e: any) {
-      setTranslateError(e?.needsApiKey ? 'Cần Google Gemini API Key. Bấm 🔑 ở Hỏi AI để nhập.' : 'Không dịch được lúc này.');
+      console.error('[Translate] failed:', e);
+      let msg = 'Không dịch được lúc này.';
+      if (e?.needsApiKey) {
+        msg = 'Cần Google Gemini API Key. Bấm 🔑 ở Hỏi AI để nhập.';
+      } else if (e?.status === 429 || /quota|rate.?limit/i.test(e?.message || '')) {
+        msg = 'Đã hết lượt dịch miễn phí (quota). Thử lại sau vài phút.';
+      } else if (e?.status === 401 || e?.status === 403) {
+        msg = 'API Key không hợp lệ hoặc bị từ chối. Kiểm tra lại key ở 🔑 Hỏi AI.';
+      } else if (/network|fetch|timeout|ENOTFOUND/i.test(e?.message || '')) {
+        msg = 'Lỗi mạng khi gọi dịch. Kiểm tra kết nối rồi thử lại.';
+      } else if (/JSON|parse|format/i.test(e?.message || '')) {
+        msg = 'AI trả về sai định dạng. Thử dịch lại.';
+      } else if (e?.message) {
+        msg = `Không dịch được: ${e.message}`;
+      }
+      setTranslateError(msg);
     } finally {
       setIsTranslating(false);
     }

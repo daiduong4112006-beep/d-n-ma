@@ -57,9 +57,7 @@ export const PracticeMistakes: React.FC<PracticeMistakesProps> = ({
         if (typeof payload.data?.masteredCount === 'number') {
           setMasteredCount(payload.data.masteredCount);
         }
-        const sourceName = payload.senderId === 'remote_cloud' ? '📱 điện thoại' : '⚡ tab khác';
-        setSyncStatusMsg(`Đã đồng bộ từ ${sourceName} sang câu ${payload.currentIndex + 1}/${wrongQuestionsList.length}`);
-        setTimeout(() => setSyncStatusMsg(null), 3000);
+        // Đồng bộ chạy ngầm — không hiển thị thông báo
       }
     });
 

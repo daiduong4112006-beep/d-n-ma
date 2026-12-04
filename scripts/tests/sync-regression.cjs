@@ -27,6 +27,64 @@ function browser(){
 function test(name,fn){try{fn();cases.push({name,status:'PASS'})}catch(e){cases.push({name,status:'FAIL',error:e.message})}}
 function course(api){return structuredClone(api.jp.getCleanDefaultJpdCourse())}
 (async()=>{await build();
+ test('JPD123 adds the slide 8 word to both Lesson 7 vocabulary lists for saved courses',()=>{
+  const env=browser(),a=env.tab(),email=a.api.jp.SUPER_ADMIN_EMAIL;
+  const saved=course(a.api);
+  saved.kanjiVocabVersion=1;
+  saved.kanjiVocabList=saved.kanjiVocabList.filter(word=>!['v7-1','v7-37'].includes(word.id));
+  const lesson=saved.lessons.find(item=>item.id==='jp-lesson-7-2');
+  lesson.cards=lesson.cards.filter(word=>word.term!=='肉');
+  lesson.cards[0].mastered=true;
+  a.api.jp.saveJapaneseCourse(saved,email);
+
+  const upgraded=env.tab().api.jp.getJapaneseCourses(email)[0];
+  const words=upgraded.lessons.find(item=>item.id==='jp-lesson-7-2').cards;
+  for(const list of [words,upgraded.kanjiVocabList]){
+   const matches=list.filter(word=>word.term==='肉');
+   assert.equal(matches.length,1);
+   assert.equal(matches[0].reading,'にく');
+  }
+  assert.equal(words[0].mastered,true);
+  assert.equal(upgraded.kanjiVocabList.some(word=>word.id==='v7-37'),false);
+  assert.equal(env.tab().api.jp.getJapaneseCourses(email)[0].lessons.find(item=>item.id==='jp-lesson-7-2').cards.filter(word=>word.term==='肉').length,1);
+ });
+ test('JPD123 Lesson 7 restores the slide 8 kanji once for saved courses',()=>{
+  const env=browser(),a=env.tab(),email=a.api.jp.SUPER_ADMIN_EMAIL;
+  const saved=course(a.api);
+  delete saved.kanjiCoreVersion;
+  saved.kanjiList=saved.kanjiList.filter(card=>card.id!=='k-l7-7');
+  saved.kanjiList[0].mastered=true;
+  a.api.jp.saveJapaneseCourse(saved,email);
+  const upgraded=env.tab().api.jp.getJapaneseCourses(email)[0];
+  const niku=upgraded.kanjiList.filter(card=>card.kanji==='肉'&&card.lessonTag==='L7');
+  assert.equal(niku.length,1);
+  assert.equal(niku[0].onyomi,'ニク');
+  assert.equal(upgraded.kanjiList[0].mastered,true);
+  upgraded.kanjiList=upgraded.kanjiList.filter(card=>card.id!=='k-l7-7');
+  a.api.jp.saveJapaneseCourse(upgraded,email);
+  assert.equal(env.tab().api.jp.getJapaneseCourses(email)[0].kanjiList.some(card=>card.id==='k-l7-7'),false);
+ });
+ test('JPD123 Lesson 7 supplement upgrades saved vocabulary once and preserves edits',()=>{
+  const env=browser(),a=env.tab(),email=a.api.jp.SUPER_ADMIN_EMAIL;
+  const saved=course(a.api);
+  delete saved.kanjiVocabVersion;
+  saved.kanjiVocabList=saved.kanjiVocabList.filter(word=>!['v7-34','v7-35','v7-36','v7-37'].includes(word.id));
+  saved.kanjiVocabList.find(word=>word.id==='v7-1').mastered=true;
+  saved.kanjiVocabList.push({id:'custom-l7-tanaka',term:'田中さん',definition:'Thầy Tanaka',mastered:true});
+  a.api.jp.saveJapaneseCourse(saved,email);
+  const upgraded=env.tab().api.jp.getJapaneseCourses(email)[0];
+  for(const [term,reading] of [['大学の門','だいがくのもん'],['野','の'],['半ば','なかば']]){
+   const word=upgraded.kanjiVocabList.find(entry=>entry.term===term);
+   assert.equal(word?.reading,reading);
+  }
+  assert.equal(upgraded.kanjiVocabList.find(word=>word.id==='v7-1').mastered,true);
+  const tanaka=upgraded.kanjiVocabList.filter(word=>word.term==='田中さん');
+  assert.equal(tanaka.length,1);
+  assert.equal(tanaka[0].definition,'Thầy Tanaka');
+  upgraded.kanjiVocabList=upgraded.kanjiVocabList.filter(word=>word.id!=='v7-37');
+  a.api.jp.saveJapaneseCourse(upgraded,email);
+  assert.equal(env.tab().api.jp.getJapaneseCourses(email)[0].kanjiVocabList.some(word=>word.id==='v7-37'),false);
+ });
  test('JP mastery: saved true persists in a newly opened tab',()=>{const env=browser(),a=env.tab();const email=a.api.jp.SUPER_ADMIN_EMAIL;a.storage.setItem('mcq_user',JSON.stringify({email}));const c=course(a.api);c.lessons[0].cards[0].mastered=true;a.api.jp.saveJapaneseCourse(c,email);const b=env.tab();assert.equal(b.api.jp.getJapaneseCourses(email)[0].lessons[0].cards[0].mastered,true)});
  test('JP mastery: unmark persists after reopening',()=>{const env=browser(),a=env.tab();const email=a.api.jp.SUPER_ADMIN_EMAIL;const c=course(a.api);c.lessons[0].cards[0].mastered=true;a.api.jp.saveJapaneseCourse(c,email);c.lessons[0].cards[0].mastered=false;a.api.jp.saveJapaneseCourse(c,email);assert.equal(env.tab().api.jp.getJapaneseCourses(email)[0].lessons[0].cards[0].mastered,false)});
  test('JPD123 deleting a lesson does not restore all vocabulary on reload',()=>{const env=browser(),a=env.tab();const c=course(a.api),email=a.api.jp.SUPER_ADMIN_EMAIL;c.lessons=c.lessons.slice(1);a.api.jp.saveJapaneseCourse(c,email);assert.equal(env.tab().api.jp.getJapaneseCourses(email)[0].lessons.length,c.lessons.length)});

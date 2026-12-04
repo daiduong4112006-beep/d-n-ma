@@ -115,9 +115,7 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({ quizId, quizTi
         if (payload.data?.knownQuestionIds && Array.isArray(payload.data.knownQuestionIds)) {
           setKnownQuestionIds(new Set(payload.data.knownQuestionIds));
         }
-        const sourceName = payload.senderId === 'remote_cloud' ? '📱 thiết bị khác' : '⚡ tab khác';
-        setSyncStatusMsg(`Đã đồng bộ từ ${sourceName} sang thẻ #${payload.currentIndex + 1}`);
-        setTimeout(() => setSyncStatusMsg(null), 3000);
+        // Đồng bộ chạy ngầm — không hiển thị thông báo
       }
     });
 
@@ -138,8 +136,7 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({ quizId, quizTi
           if (prevIdx !== progress.currentIndex) {
             isRemoteUpdateRef.current = true;
             setIsFlipped(false);
-            setSyncStatusMsg(`📱 Đã đồng bộ từ điện thoại/thiết bị khác (Thẻ #${progress.currentIndex + 1})`);
-            setTimeout(() => setSyncStatusMsg(null), 3000);
+            // Đồng bộ chạy ngầm — không hiển thị thông báo
             return progress.currentIndex;
           }
           return prevIdx;
@@ -164,8 +161,7 @@ export const FlashcardViewer: React.FC<FlashcardViewerProps> = ({ quizId, quizTi
           setCurrentIndex((prev) => {
             if (prev !== latest.currentIndex) {
               isRemoteUpdateRef.current = true;
-              setSyncStatusMsg(`⚡ Đã đồng bộ tức thì sang thẻ #${latest.currentIndex + 1}`);
-              setTimeout(() => setSyncStatusMsg(null), 2500);
+              // Đồng bộ chạy ngầm — không hiển thị thông báo
               return latest.currentIndex;
             }
             return prev;
