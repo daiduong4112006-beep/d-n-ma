@@ -15,6 +15,7 @@ interface AnswerOptionProps {
   onAskAi?: (e: React.MouseEvent) => void;
   quizId?: string;
   quizTitle?: string;
+  forceShowTranslation?: boolean;
 }
 
 export const AnswerOption: React.FC<AnswerOptionProps> = ({
@@ -28,8 +29,7 @@ export const AnswerOption: React.FC<AnswerOptionProps> = ({
   onSelect,
   onAskAi,
   quizId,
-  quizTitle,
-}) => {
+  quizTitle, forceShowTranslation }) => {
   let containerClasses =
     'relative flex items-center justify-between w-full p-4 text-left rounded-xl border-2 transition-all duration-200 cursor-pointer shadow-xs group ';
   let badgeClasses =
@@ -70,7 +70,7 @@ export const AnswerOption: React.FC<AnswerOptionProps> = ({
       <div className="flex items-center gap-3.5 pr-2 flex-1">
         <span className={badgeClasses}>[{displayLetter}]</span>
         <span className="text-sm font-medium leading-relaxed">
-          <ClickableText text={optionText} isExamMode={isExamMode} quizId={quizId} quizTitle={quizTitle} />
+          <ClickableText text={optionText} isExamMode={isExamMode} quizId={quizId} quizTitle={quizTitle} enableSentenceTranslation forceShowTranslation={forceShowTranslation} />
         </span>
       </div>
 

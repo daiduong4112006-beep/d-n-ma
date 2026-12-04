@@ -17,6 +17,7 @@ interface ClickableTextProps {
   subject?: string;
   quizId?: string;
   quizTitle?: string;
+  forceShowTranslation?: boolean;
 }
 
 interface Segment {
@@ -78,8 +79,7 @@ export const ClickableText: React.FC<ClickableTextProps> = ({
   enableSentenceTranslation = true,
   subject: defaultSubject,
   quizId: propQuizId,
-  quizTitle: propQuizTitle,
-}) => {
+  quizTitle: propQuizTitle, forceShowTranslation }) => {
   const [selectedWord, setSelectedWord] = useState<string | null>(null);
   const [definition, setDefinition] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -106,6 +106,23 @@ export const ClickableText: React.FC<ClickableTextProps> = ({
     setPopoverPos(null);
     setIsSelectingQuiz(false);
   }, [text]);
+
+  // Sync với forceShowTranslation từ parent (nút "Dịch tiếng Việt")
+  useEffect(() => {
+    if (!forceShowTranslation) {
+      setShowSentenceTranslation(false);
+      return;
+    }
+    setShowSentenceTranslation(true);
+    if (!translatedSentence && !isTranslatingSentence) {
+      (async () => {
+        setIsTranslatingSentence(true);
+        const res = await translateSentenceOnline(text);
+        setTranslatedSentence(res);
+        setIsTranslatingSentence(false);
+      })();
+    }
+  }, [forceShowTranslation, text]);
 
   // Sync quiz selection when selectedWord changes
   useEffect(() => {
