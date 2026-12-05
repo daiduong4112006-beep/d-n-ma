@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 
 interface SnowfallProps {
-  /** Số bông tuyết, mặc định 60 */
+  /** Số bông tuyết, mặc định 100 */
   count?: number;
   /** Ẩn component (ví dụ trong chế độ thi) */
   disabled?: boolean;
@@ -14,7 +14,7 @@ const FLAKES = ['❄', '❅', '❆', '✻', '✼'];
  * pointer-events: none nên không chặn bất kỳ tương tác nào.
  * Tự dừng render khi disabled=true hoặc ngoài khoảng 01/12 → 05/01.
  */
-export const Snowfall: React.FC<SnowfallProps> = ({ count = 60, disabled = false }) => {
+export const Snowfall: React.FC<SnowfallProps> = ({ count = 100, disabled = false }) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Mặc định: chỉ hiện từ 01/12 tới 05/01
