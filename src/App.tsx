@@ -61,6 +61,7 @@ import { updateStudyProgressFromCloud } from './utils/studyProgressStorage';
 // Components
 import { Sidebar } from './components/Sidebar';
 import { AuthModal } from './components/AuthModal';
+import { Snowfall } from './components/Snowfall';
 import { EmailVerifyBanner } from './components/EmailVerifyBanner';
 import './utils/installPrompt'; // bắt sự kiện cài app sớm cho nút trong Cài đặt
 import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
@@ -688,6 +689,7 @@ export default function App() {
 
   return (
     <div data-grid={activeTab!=='japanese'&&preferences.showGrid} className={`mcq-experience ${preferences.focusMode&&['quiz-mode','review-mode'].includes(activeTab)?'mcq-focus':''} min-h-screen w-full max-w-full overflow-x-clip bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col md:flex-row antialiased`}>
+      <Snowfall disabled={['quiz-mode','review-mode','practice-mistakes'].includes(activeTab)} />
       {isLocalTestEnvironment&&<div className="fixed bottom-3 left-3 z-[200] rounded-xl border border-amber-500 bg-slate-900 text-amber-200 text-[10px] p-2 shadow-lg"><strong>KIỂM THỬ CỤC BỘ · DỮ LIỆU GIẢ LẬP</strong><button className="ml-3 underline cursor-pointer" onClick={async()=>{await logoutUser();localStorage.clear();window.location.reload();}}>Dọn phiên kiểm thử</button></div>}
       {/* Left Sidebar Navigation */}
       <Sidebar
