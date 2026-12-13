@@ -1,33 +1,38 @@
 import React, { useEffect, useRef } from 'react';
+import ReactDOM from 'react-dom';
 
 interface SnowfallProps {
   /** Số bông tuyết, mặc định 100 */
   count?: number;
-  /** Ẩn component (ví dụ trong chế độ thi) */
+  /** Ẩn hẳn component */
   disabled?: boolean;
 }
 
 const FLAKES = ['❄', '❅', '❆', '✻', '✼'];
 
 /**
- * Hiệu ứng tuyết rơi nhẹ cho Giáng sinh. Chạy ở background (z-index: 0),
- * pointer-events: none nên không chặn bất kỳ tương tác nào.
- * Tự dừng render khi disabled=true hoặc ngoài khoảng 01/12 → 05/01.
+ * Tuyết rơi Giáng sinh.
+ * - Render qua React portal vào document.body để nằm NGOÀI React tree app
+ *   → KHÔNG bị card nào trong app đè lên dù card đó có background trong suốt.
+ * - z-index: 0 nhưng vì mount sau toàn bộ app nên vẫn nằm DƯỚI cùng về mặt
+ *   paint order; đồng thời app root có position relative + z-index 1 trong App.tsx.
+ * - pointer-events: none → không chặn click.
+ * - Chỉ tạo particles 1 lần khi mount để tránh "nháy loạn" khi state cha re-render.
  */
 export const Snowfall: React.FC<SnowfallProps> = ({ count = 100, disabled = false }) => {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const createdRef = useRef(false);
 
-  // Mặc định: chỉ hiện từ 01/12 tới 05/01
+  // Mùa Giáng sinh: 01/12 → 05/01
   const now = new Date();
-  const m = now.getMonth(); // 0-based → 11 = Dec
+  const m = now.getMonth();
   const d = now.getDate();
   const inSeason = m === 11 || (m === 0 && d <= 5);
 
   useEffect(() => {
     if (!inSeason || disabled) return;
     const el = containerRef.current;
-    if (!el) return;
-    el.innerHTML = '';
+    if (!el || createdRef.current) return;   // ← chỉ tạo 1 lần
     for (let i = 0; i < count; i++) {
       const span = document.createElement('span');
       span.className = 'snowfall-flake';
@@ -46,11 +51,12 @@ export const Snowfall: React.FC<SnowfallProps> = ({ count = 100, disabled = fals
       span.style.setProperty('--snow-drift', drift + 'px');
       el.appendChild(span);
     }
+    createdRef.current = true;
   }, [count, inSeason, disabled]);
 
   if (!inSeason || disabled) return null;
 
-  return (
+  const node = (
     <>
       <style>{`
         .snowfall-root {
@@ -73,11 +79,11 @@ export const Snowfall: React.FC<SnowfallProps> = ({ count = 100, disabled = fals
           0%   { transform: translate3d(0, -20px, 0) rotate(0deg); }
           100% { transform: translate3d(var(--snow-drift, 30px), 110vh, 0) rotate(360deg); }
         }
-        @media (prefers-reduced-motion: reduce) {
-          .snowfall-root { display: none; }
-        }
       `}</style>
       <div ref={containerRef} className="snowfall-root" aria-hidden="true" />
     </>
   );
+
+  // Portal vào body → nằm sau toàn bộ app
+  return ReactDOM.createPortal(node, document.body);
 };
