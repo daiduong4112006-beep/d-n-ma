@@ -188,3 +188,16 @@ html.dark, html.dark body, html.dark #root {
 
 /* Embedded subject reader owns the remaining viewport; keep other workspaces unchanged. */
 .mcq-experience main:has([data-subject-notebook="reading"]) { padding: 0; overflow: hidden; min-height: 0; }
+
+
+/* === Snowfall cover: che tuyết đằng sau các card semi-transparent === */
+.mcq-experience [class*="bg-gradient-to"],
+.mcq-experience [class*="bg-slate-800/"],
+.mcq-experience [class*="bg-slate-900/"],
+.mcq-experience [class*="bg-indigo-900/"],
+.mcq-experience [class*="bg-white/"],
+.mcq-experience .rounded-2xl[class*="/"],
+.mcq-experience .rounded-xl[class*="/"] {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
