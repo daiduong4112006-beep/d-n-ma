@@ -21,7 +21,6 @@ const FLAKES = ['❄', '❅', '❆', '✻', '✼'];
  */
 export const Snowfall: React.FC<SnowfallProps> = ({ count = 100, disabled = false }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const createdRef = useRef(false);
 
   // Mùa Giáng sinh: 01/12 → 05/01
   const now = new Date();
@@ -32,7 +31,9 @@ export const Snowfall: React.FC<SnowfallProps> = ({ count = 100, disabled = fals
   useEffect(() => {
     if (!inSeason || disabled) return;
     const el = containerRef.current;
-    if (!el || createdRef.current) return;   // ← chỉ tạo 1 lần
+    if (!el) return;
+    // Clear trước khi tạo lại để không nhân đôi khi deps thay đổi
+    el.innerHTML = '';
     for (let i = 0; i < count; i++) {
       const span = document.createElement('span');
       span.className = 'snowfall-flake';
@@ -51,7 +52,8 @@ export const Snowfall: React.FC<SnowfallProps> = ({ count = 100, disabled = fals
       span.style.setProperty('--snow-drift', drift + 'px');
       el.appendChild(span);
     }
-    createdRef.current = true;
+    // Cleanup: clear khi unmount hoặc deps thay đổi
+    return () => { if (el) el.innerHTML = ''; };
   }, [count, inSeason, disabled]);
 
   if (!inSeason || disabled) return null;
