@@ -65,6 +65,7 @@ export const Snowfall: React.FC<SnowfallProps> = ({ count = 100, disabled = fals
           pointer-events: none;
           z-index: 0;
           overflow: hidden;
+          isolation: isolate;
         }
         .snowfall-flake {
           position: absolute;
